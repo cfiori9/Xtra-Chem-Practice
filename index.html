@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>8th Grade Chem Lab: Practice Portal</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f4f8; color: #333; line-height: 1.6; padding: 20px; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h1 { color: #2c3e50; text-align: center; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
+        .setup-zone, .work-zone { margin: 20px 0; text-align: center; }
+        .btn { padding: 10px 20px; margin: 5px; cursor: pointer; border: none; border-radius: 5px; font-weight: bold; transition: 0.3s; }
+        .btn-easy { background: #2ecc71; color: white; }
+        .btn-medium { background: #f1c40f; color: black; }
+        .btn-hard { background: #e67e22; color: white; }
+        .btn-extreme { background: #e74c3c; color: white; }
+        .problem-card { background: #ecf0f1; padding: 20px; border-radius: 8px; margin-top: 20px; }
+        input[type="number"], input[type="text"] { width: 60px; padding: 8px; margin: 5px; border: 1px solid #bdc3c7; border-radius: 4px; }
+        #feedback { font-weight: bold; margin-top: 15px; }
+        .summary-table { width: 100%; border-collapse: collapse; margin-top: 20px; display: none; }
+        .summary-table th, .summary-table td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        @media print { .no-print { display: none; } .summary-table { display: table; } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🧪 8th Grade Chemistry Practice</h1>
+    
+    <div class="setup-zone no-print">
+        <h3>Select Your Difficulty:</h3>
+        <button class="btn btn-easy" onclick="startPractice('easy')">Easy</button>
+        <button class="btn btn-medium" onclick="startPractice('medium')">Medium</button>
+        <button class="btn btn-hard" onclick="startPractice('hard')">Hard</button>
+        <button class="btn btn-extreme" onclick="startPractice('extreme')">Extreme</button>
+    </div>
+
+    <div id="practice-area" class="work-zone no-print" style="display:none;">
+        <h2 id="mode-title"></h2>
+        <div class="problem-card">
+            <p id="question-text" style="font-size: 1.2em;"></p>
+            <div id="input-area"></div>
+            <button class="btn btn-medium" onclick="checkAnswer()">Check Answer</button>
+            <button class="btn" style="background:#95a5a6; color:white;" onclick="nextProblem()">Skip / Next</button>
+        </div>
+        <p id="feedback"></p>
+        <p>Progress: <span id="count">0</span> solved</p>
+    </div>
+
+    <div class="no-print" style="text-align: center; margin-top: 20px;">
+        <button class="btn" style="background:#34495e; color:white;" onclick="window.print()">Print Session Summary</button>
+    </div>
+
+    <div id="print-area">
+        <h2 class="summary-table">Session Summary</h2>
+        <table id="results-table" class="summary-table">
+            <thead>
+                <tr><th>Type</th><th>Problem</th><th>Status</th></tr>
+            </thead>
+            <tbody id="results-body"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const problems = {
+        easy: [
+            { type: 'mass', formula: 'H2O', ans: '18', q: 'Find molar mass: H₂O (H=1, O=16)' },
+            { type: 'balance', formula: '_H2 + _O2 -> _H2O', ans: '2,1,2', q: 'Balance: H₂ + O₂ → H₂O' },
+            { type: 'mass', formula: 'CO2', ans: '44', q: 'Find molar mass: CO₂ (C=12, O=16)' },
+            { type: 'balance', formula: '_Na + _Cl2 -> _NaCl', ans: '2,1,2', q: 'Balance: Na + Cl₂ → NaCl' },
+            { type: 'mass', formula: 'NaCl', ans: '58', q: 'Find molar mass: NaCl (Na=23, Cl=35)' },
+            { type: 'balance', formula: '_Mg + _O2 -> _MgO', ans: '2,1,2', q: 'Balance: Mg + O₂ → MgO' },
+            { type: 'mass', formula: 'O2', ans: '32', q: 'Find molar mass: O₂ (O=16)' },
+            { type: 'balance', formula: '_N2 + _H2 -> _NH3', ans: '1,3,2', q: 'Balance: N₂ + H₂ → NH₃' },
+            { type: 'mass', formula: 'CH4', ans: '16', q: 'Find molar mass: CH₄ (C=12, H=1)' },
+            { type: 'balance', formula: '_P + _O2 -> _P2O5', ans: '4,5,2', q: 'Balance: P + O₂ → P₂O₅' },
+            { type: 'mass', formula: 'NH3', ans: '17', q: 'Find molar mass: NH₃ (N=14, H=1)' },
+            { type: 'balance', formula: '_K + _Cl2 -> _KCl', ans: '2,1,2', q: 'Balance: K + Cl₂ → KCl' },
+            { type: 'mass', formula: 'HCl', ans: '36', q: 'Find molar mass: HCl (H=1, Cl=35)' }
+        ],
+        medium: [
+            { type: 'mass', formula: 'H2SO4', ans: '98', q: 'Find molar mass: H₂SO₄ (H=1, S=32, O=16)' },
+            { type: 'balance', formula: '_Al + _O2 -> _Al2O3', ans: '4,3,2', q: 'Balance: Al + O₂ → Al₂O₃' },
+            { type: 'mass', formula: 'CaCO3', ans: '100', q: 'Find molar mass: CaCO₃ (Ca=40, C=12, O=16)' },
+            { type: 'balance', formula: '_Fe + _Cl2 -> _FeCl3', ans: '2,3,2', q: 'Balance: Fe + Cl₂ → FeCl₃' },
+            { type: 'mass', formula: 'NaOH', ans: '40', q: 'Find molar mass: NaOH (Na=23, O=16, H=1)' },
+            { type: 'balance', formula: '_KClO3 -> _KCl + _O2', ans: '2,2,3', q: 'Balance: KClO₃ → KCl + O₂' },
+            { type: 'mass', formula: 'Mg(OH)2', ans: '58', q: 'Find molar mass: Mg(OH)₂ (Mg=24, O=16, H=1)' },
+            { type: 'balance', formula: '_CH4 + _O2 -> _CO2 + _H2O', ans: '1,2,1,2', q: 'Balance: CH₄ + O₂ → CO₂ + H₂O' },
+            { type: 'mass', formula: 'KNO3', ans: '101', q: 'Find molar mass: KNO₃ (K=39, N=14, O=16)' },
+            { type: 'balance', formula: '_Zn + _HCl -> _ZnCl2 + _H2', ans: '1,2,1,1', q: 'Balance: Zn + HCl → ZnCl₂ + H₂' },
+            { type: 'mass', formula: 'SiO2', ans: '60', q: 'Find molar mass: SiO₂ (Si=28, O=16)' },
+            { type: 'balance', formula: '_Na + _H2O -> _NaOH + _H2', ans: '2,2,2,1', q: 'Balance: Na + H₂O → NaOH + H₂' }
+        ],
+        hard: [
+            { type: 'mass', formula: 'Al2(SO4)3', ans: '342', q: 'Find molar mass: Al₂(SO₄)₃ (Al=27, S=32, O=16)' },
+            { type: 'balance', formula: '_C3H8 + _O2 -> _CO2 + _H2O', ans: '1,5,3,4', q: 'Balance: C₃H₈ + O₂ → CO₂ + H₂O' },
+            { type: 'mass', formula: '(NH4)3PO4', ans: '149', q: 'Find molar mass: (NH₄)₃PO₄ (N=14, H=1, P=31, O=16)' },
+            { type: 'balance', formula: '_Fe2O3 + _C -> _Fe + _CO2', ans: '2,3,4,3', q: 'Balance: Fe₂O₃ + C → Fe + CO₂' },
+            { type: 'mass', formula: 'CuSO4*5H2O', ans: '250', q: 'Find molar mass: CuSO₄·5H₂O (Cu=64, S=32, O=16, H=1)' },
+            { type: 'balance', formula: '_Pb(NO3)2 -> _PbO + _NO2 + _O2', ans: '2,2,4,1', q: 'Balance: Pb(NO₃)₂ → PbO + NO₂ + O₂' },
+            { type: 'balance', formula: '_Al + _HCl -> _AlCl3 + _H2', ans: '2,6,2,3', q: 'Balance: Al + HCl → AlCl₃ + H₂' },
+            { type: 'balance', formula: '_Fe + _H2O -> _Fe3O4 + _H2', ans: '3,4,1,4', q: 'Balance: Fe + H₂O → Fe₃O₄ + H₂' }
+        ],
+        extreme: [
+            { type: 'balance', formula: '_C8H18 + _O2 -> _CO2 + _H2O', ans: '2,25,16,18', q: 'Balance: C₈H₁₈ + O₂ → CO₂ + H₂O' },
+            { type: 'mass', formula: 'K4Fe(CN)6', ans: '368', q: 'Find molar mass: K₄Fe(CN)₆ (K=39, Fe=56, C=12, N=14)' },
+            { type: 'balance', formula: '_KMnO4 + _HCl -> _KCl + _MnCl2 + _H2O + _Cl2', ans: '2,16,2,2,8,5', q: 'Balance: KMnO₄ + HCl → KCl + MnCl₂ + H₂O + Cl₂' },
+            { type: 'balance', formula: '_C12H22O11 + _O2 -> _CO2 + _H2O', ans: '1,12,12,11', q: 'Balance: Sugar Combustion (C₁₂H₂₂O₁₁ + O₂)' }
+        ]
+    };
+
+    let currentDifficulty = '';
+    let currentProbIndex = 0;
+    let solvedCount = 0;
+
+    function startPractice(lvl) {
+        currentDifficulty = lvl;
+        currentProbIndex = 0;
+        document.getElementById('practice-area').style.display = 'block';
+        document.getElementById('mode-title').innerText = lvl.charAt(0).toUpperCase() + lvl.slice(1) + " Mode";
+        loadProblem();
+    }
+
+    function loadProblem() {
+        const prob = problems[currentDifficulty][currentProbIndex];
+        document.getElementById('question-text').innerText = prob.q;
+        const inputArea = document.getElementById('input-area');
+        inputArea.innerHTML = '';
+        document.getElementById('feedback').innerText = '';
+
+        if (prob.type === 'mass') {
+            inputArea.innerHTML = '<input type="number" id="user-ans" placeholder="g/mol">';
+        } else {
+            const count = prob.ans.split(',').length;
+            for(let i=0; i<count; i++) {
+                inputArea.innerHTML += `<input type="number" class="coef-input" placeholder="?"> `;
+            }
+        }
+    }
+
+    function checkAnswer() {
+        const prob = problems[currentDifficulty][currentProbIndex];
+        let isCorrect = false;
+        let userVal = "";
+
+        if (prob.type === 'mass') {
+            userVal = document.getElementById('user-ans').value;
+            isCorrect = (userVal === prob.ans);
+        } else {
+            const inputs = document.querySelectorAll('.coef-input');
+            const userAnsArr = Array.from(inputs).map(i => i.value || "1");
+            userVal = userAnsArr.join(',');
+            isCorrect = (userVal === prob.ans);
+        }
+
+        const feedback = document.getElementById('feedback');
+        if (isCorrect) {
+            feedback.innerText = "Correct! Well done.";
+            feedback.style.color = "green";
+            logResult(prob.q, "Correct");
+            solvedCount++;
+            document.getElementById('count').innerText = solvedCount;
+        } else {
+            feedback.innerText = "Not quite. Try again!";
+            feedback.style.color = "red";
+        }
+    }
+
+    function logResult(prob, status) {
+        const tbody = document.getElementById('results-body');
+        const row = `<tr><td>${currentDifficulty}</td><td>${prob}</td><td>${status}</td></tr>`;
+        tbody.innerHTML += row;
+    }
+
+    function nextProblem() {
+        currentProbIndex++;
+        if (currentProbIndex >= problems[currentDifficulty].length) {
+            alert("Level complete! Try another difficulty.");
+            currentProbIndex = 0;
+        }
+        loadProblem();
+    }
+</script>
+</body>
+</html>
